@@ -102,9 +102,21 @@ $LOCS = @(
     @{ key = "desktop"; name = "桌面" }
 )
 
-# 找 PowerShell 7（TUI 需要）
+<#
+  找 PowerShell 7（TUI 需要）。
+
+  ⚠ 不要写成 `Join-Path $PSHOME (if (...) { "a" } else { "b" })`。
+  那种「把 if 当表达式放进命令参数位置」的写法 **Windows PowerShell 5.1 的
+  解析器接受，PowerShell 7 不接受** —— PS7 会把 `(if ...)` 当成调用一个叫
+  `if` 的命令，运行时报「The term 'if' is not recognized」。
+  于是整个脚本在 Linux/macOS（只有 PS7）上直接崩，而 5.1 上语法检查全绿。
+  要么先赋值给变量，要么用 $( )。
+#>
 function Find-Pwsh {
-    if ($PSVersionTable.PSVersion.Major -ge 6) { return (Join-Path $PSHOME (if ($script:PlatIsWin) { "pwsh.exe" } else { "pwsh" })) }
+    if ($PSVersionTable.PSVersion.Major -ge 6) {
+        $exe = if ($script:PlatIsWin) { "pwsh.exe" } else { "pwsh" }
+        return (Join-Path $PSHOME $exe)
+    }
     $cands = if ($script:PlatIsWin) {
         @("$env:ProgramFiles\PowerShell\7\pwsh.exe", "$env:LOCALAPPDATA\Microsoft\WindowsApps\pwsh.exe")
     } else {

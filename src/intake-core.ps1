@@ -28,6 +28,19 @@
       Invoke-IntakePlan $res.Rows
 #>
 
+<#
+  ============================ 身份 ============================
+  名称、版本、仓库地址、TMDB 署名 —— **只在这里定义一次**。
+
+  四个前端都 dot-source 本文件，所以它们直接用这些变量即可。
+  以前是四个前端各写一遍，发版时必然漏掉一处、版本号就此漂移。
+  发布打包脚本 build-release.ps1 也从这里读版本号。
+#>
+$script:AppName    = "shelfhand"
+$script:AppVersion = "0.1.0"
+$script:AppRepo    = "https://github.com/Notes-Hub-Sharing/shelfhand"
+$script:TmdbNotice = "This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
+
 # ============================ 平台适配 ============================
 # 5.1 里没有 $IsWindows 这个自动变量，所以用「不等于 $false」来判断：
 # 5.1 下取到 $null（-ne $false 为真），PS7 下取到真正的布尔值。

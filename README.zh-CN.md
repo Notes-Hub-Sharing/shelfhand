@@ -67,6 +67,26 @@ Plex 会直接按 ID 拉元数据，**不再依赖标题文字去搜索** ——
   ```
 - 一个免费的 **TMDB API key**。
 
+## 下载
+
+去 [Releases](https://github.com/Notes-Hub-Sharing/shelfhand/releases) 拿对应平台的包，解压即用：
+
+| 包 | 适用 | 启动器 |
+|---|---|---|
+| `shelfhand-<版本>-windows.zip` | Windows | `start-gui.vbs` / `start-web.vbs` / `start-tui.cmd` / `start-cli.cmd`（CRLF 行尾） |
+| `shelfhand-<版本>-linux-macos.tar.gz` | Linux / macOS | `start-web.sh` / `start-tui.sh` / `start-cli.sh`（LF 行尾，**已带执行位**，解压就能 `./start-web.sh`） |
+
+两个包除启动器外内容完全一字不差。校验：
+
+```bash
+sha256sum -c SHA256SUMS.txt                                   # Linux / macOS
+Get-FileHash shelfhand-0.1.0-windows.zip -Algorithm SHA256    # Windows
+```
+
+也可以直接克隆源码 —— 纯脚本项目，没有编译步骤，克隆和发布包等价（发布包只是少了几个开发用文件）。
+
+自己出包：`pwsh ./build-release.ps1`，产物在 `dist/`。
+
 ## 快速开始
 
 ```bash
@@ -74,7 +94,7 @@ git clone https://github.com/Notes-Hub-Sharing/shelfhand
 cd shelfhand
 ```
 
-然后**双击仓库根目录里的启动器**就行，不用记命令、不用右键「用 PowerShell 运行」：
+然后**双击根目录里的启动器**就行，不用记命令、不用右键「用 PowerShell 运行」：
 
 | 双击这个 | 起哪个界面 | 有终端窗口吗 |
 |---|---|---|

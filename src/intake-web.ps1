@@ -47,11 +47,6 @@ param(
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here "intake-core.ps1")
 
-$script:AppName    = "shelfhand"
-$script:AppVersion = "0.1.0"
-$script:AppRepo    = "https://github.com/Notes-Hub-Sharing/shelfhand"
-$script:TmdbNotice = "This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
-
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 
 # 服务端状态：计划、跳过项、扫描进度
@@ -479,8 +474,47 @@ catch {
         if (-not $NoBrowser) { [void](Open-Url $url) }
         exit 0
     }
-    Write-Host "端口 $Port 无法监听：$($_.Exception.Message)" -ForegroundColor Red
-    Write-Host "（该端口被别的程序占用。换个端口：-Port 9000）" -ForegroundColor DarkGray
+    <#
+      启动失败必须让用户看见。
+
+      根目录的 start-web.vbs 是**无控制台**启动的（那是它存在的意义），
+      所以 Write-Host 谁也看不到 —— 用户的体验就是「双击图标，什么都没发生」。
+      实测踩过：端口被一个卡住的旧实例占着，Test-OurInstance 探测不通，
+      于是这里静默 exit 1，界面完全没反应。
+
+      所以：日志一定落盘，Windows 上再弹一个对话框。
+    #>
+    $who = ""
+    try {
+        $conn = @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)
+        foreach ($c in $conn) {
+            $pr = Get-Process -Id $c.OwningProcess -ErrorAction SilentlyContinue
+            if ($pr) { $who += "`r`n占用者：$($pr.ProcessName) (PID $($pr.Id))" }
+        }
+    } catch { }
+    $msg = @(
+        "端口 $Port 无法监听。"
+        ""
+        "$($_.Exception.Message)$who"
+        ""
+        "常见原因是上一个实例没退干净。可以："
+        "  · 结束上面那个进程后重试"
+        "  · 或换个端口启动：intake-web.ps1 -Port 9000"
+    ) -join "`r`n"
+
+    Write-Host $msg -ForegroundColor Red
+    try {
+        $log = Join-Path (Get-DataDir) "web-startup-error.log"
+        "[$([DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss'))] $msg" | Out-File -LiteralPath $log -Append -Encoding UTF8
+        Write-Host "（已记入 $log）" -ForegroundColor DarkGray
+    } catch { }
+    if ($script:PlatIsWin) {
+        # 无控制台时这是用户唯一能看到的东西
+        try {
+            Add-Type -AssemblyName System.Windows.Forms
+            [void][System.Windows.Forms.MessageBox]::Show($msg, "$script:AppName — 启动失败", 'OK', 'Error')
+        } catch { }
+    }
     exit 1
 }
 

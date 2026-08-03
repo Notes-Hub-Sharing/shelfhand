@@ -8,7 +8,9 @@
 REPO="$(cd "$(dirname "$0")" && pwd)"
 
 PWSH=""
-for c in pwsh "$HOME/.local/bin/pwsh" "$HOME/.local/pwsh/pwsh" /usr/bin/pwsh /opt/microsoft/powershell/7/pwsh; do
+for c in pwsh "$HOME/.local/bin/pwsh" "$HOME/.local/pwsh/pwsh" \
+         /usr/bin/pwsh /opt/microsoft/powershell/7/pwsh \
+         /usr/local/bin/pwsh /opt/homebrew/bin/pwsh /usr/local/microsoft/powershell/7/pwsh; do
     if command -v "$c" >/dev/null 2>&1; then PWSH="$c"; break; fi
 done
 

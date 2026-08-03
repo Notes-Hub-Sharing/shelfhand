@@ -50,6 +50,26 @@ All four are thin shells over `src/intake-core.ps1`, which holds every piece of 
 - **Linux / macOS** — PowerShell 7+.
 - A free **TMDB API key** (see below).
 
+## Download
+
+Grab your platform's archive from [Releases](https://github.com/Notes-Hub-Sharing/shelfhand/releases) and unpack it — there is nothing to build:
+
+| Archive | For | Launchers |
+|---|---|---|
+| `shelfhand-<ver>-windows.zip` | Windows | `start-gui.vbs` / `start-web.vbs` / `start-tui.cmd` / `start-cli.cmd` (CRLF) |
+| `shelfhand-<ver>-linux-macos.tar.gz` | Linux / macOS | `start-web.sh` / `start-tui.sh` / `start-cli.sh` (LF, **executable bit already set** — `./start-web.sh` works straight out of the tarball) |
+
+Apart from the launchers the two archives are byte-for-byte identical. Verify with:
+
+```bash
+sha256sum -c SHA256SUMS.txt                                   # Linux / macOS
+Get-FileHash shelfhand-0.1.0-windows.zip -Algorithm SHA256    # Windows
+```
+
+Cloning the repository works just as well — this is a pure-script project, so a clone and a release archive are equivalent (the archive merely omits a few development-only files).
+
+To build the archives yourself: `pwsh ./build-release.ps1` — output lands in `dist/`.
+
 ## Quick start
 
 ```bash

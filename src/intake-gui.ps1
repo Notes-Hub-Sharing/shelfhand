@@ -16,6 +16,29 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
+<#
+  启动阶段出错必须让用户看见。
+
+  根目录的 start-gui.vbs 是无控制台启动的（那是它存在的意义），
+  所以 Write-Error / 未捕获异常的红字谁也看不到 —— 用户的体验是
+  「双击图标，什么都没发生」。这个 trap 把启动期的终止性错误落盘并弹窗。
+  （界面跑起来之后，事件处理器里的错误由 WinForms 自己管，不走这里。）
+#>
+trap {
+    $err = "$($_.Exception.Message)`r`n`r`n位置：$($_.InvocationInfo.PositionMessage)"
+    try {
+        # 可能在 dot-source 引擎之前就炸了，那时 Get-DataDir 还不存在
+        $dir = if (Get-Command Get-DataDir -ErrorAction SilentlyContinue) { Get-DataDir }
+               else { Join-Path $env:LOCALAPPDATA "shelfhand" }
+        if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        "[$([DateTime]::Now.ToString('yyyy-MM-dd HH:mm:ss'))] $err" |
+            Out-File -LiteralPath (Join-Path $dir "gui-startup-error.log") -Append -Encoding UTF8
+        $err += "`r`n`r`n（已记入 $(Join-Path $dir 'gui-startup-error.log')）"
+    } catch { }
+    try { [void][System.Windows.Forms.MessageBox]::Show($err, "shelfhand — 启动失败", 'OK', 'Error') } catch { }
+    exit 1
+}
+
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here "intake-core.ps1")
 
@@ -24,11 +47,6 @@ if (-not $script:PlatIsWin) {
     Write-Warning "Linux/macOS 请改用 intake-web.ps1（网页）/ intake-tui.ps1 / intake-cli.ps1"
     exit 1
 }
-
-$script:AppName    = "shelfhand"
-$script:AppVersion = "0.1.0"
-$script:AppRepo    = "https://github.com/Notes-Hub-Sharing/shelfhand"
-$script:TmdbNotice = "This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
 
 $script:Plan  = @()
 $script:Skips = @()

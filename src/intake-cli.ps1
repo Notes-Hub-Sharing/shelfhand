@@ -30,11 +30,6 @@ param(
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
 . (Join-Path $here "intake-core.ps1")
 
-$script:AppName    = "shelfhand"
-$script:AppVersion = "0.1.0"
-$script:AppRepo    = "https://github.com/Notes-Hub-Sharing/shelfhand"
-$script:TmdbNotice = "This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
-
 # 终端里必须显式设 UTF-8，否则 Windows 控制台会把中文输出成乱码
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 

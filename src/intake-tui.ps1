@@ -49,11 +49,6 @@ try {
     exit 1
 }
 
-$script:AppName    = "shelfhand"
-$script:AppVersion = "0.1.0"
-$script:AppRepo    = "https://github.com/Notes-Hub-Sharing/shelfhand"
-$script:TmdbNotice = "This program uses TMDB and the TMDB APIs but is not endorsed, certified, or otherwise approved by TMDB."
-
 $script:Plan  = @()
 $script:Skips = @()
 

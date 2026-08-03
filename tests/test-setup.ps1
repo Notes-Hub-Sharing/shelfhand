@@ -89,7 +89,9 @@ $sf = StartFiles
 A "开始菜单里有且仅有 1 个" ($sf.Count -eq 1) "有 $($sf.Count) 个：$(($sf | ForEach-Object { $_.Name }) -join ', ')"
 A "桌面仍为空（没连带创建）" ((DeskFiles).Count -eq 0) "桌面有 $((DeskFiles).Count) 个"
 if ($sf.Count -eq 1) {
-    A "文件名点明是网页界面" ($sf[0].Name -like "*网页界面*") "实际 $($sf[0].Name)"
+    # 命名规则两边不同，见下方「勾两个」那节的说明
+    $wantName = if ($script:PlatIsWin) { "*网页界面*" } else { "*-web.desktop" }
+    A "文件名点明是网页界面" ($sf[0].Name -like $wantName) "实际 $($sf[0].Name)"
     $ext = if ($script:PlatIsWin) { ".lnk" } else { ".desktop" }
     A "扩展名是 $ext" ($sf[0].Extension -eq $ext) "实际 $($sf[0].Extension)"
 }
@@ -100,12 +102,21 @@ Clear-Both
 $out4 = Run-Setup @("-Shortcuts", "cli:start,cli:desktop")
 A "开始菜单 1 个" ((StartFiles).Count -eq 1) "有 $((StartFiles).Count) 个"
 A "桌面 1 个"    ((DeskFiles).Count -eq 1)  "有 $((DeskFiles).Count) 个"
+<#
+  文件命名两边不一样，断言要跟着分平台：
+    Windows  .lnk      用中文显示名（"shelfhand 命令行界面.lnk"）
+    Linux    .desktop  按惯例用 ASCII 标识（"shelfhand-cli.desktop"），
+                       中文标题放在文件内容的 Name= 字段里
+#>
+$cliPat = if ($script:PlatIsWin) { "*命令行*" } else { "*-cli.desktop" }
+$webPat = if ($script:PlatIsWin) { "*网页*" }   else { "*-web.desktop" }
+$guiPat = if ($script:PlatIsWin) { "*图形*" }   else { "*-gui.desktop" }
 A "两处都是命令行界面" (
     ((StartFiles).Count -eq 1) -and ((DeskFiles).Count -eq 1) -and
-    (StartFiles)[0].Name -like "*命令行*" -and (DeskFiles)[0].Name -like "*命令行*"
-) ""
+    (StartFiles)[0].Name -like $cliPat -and (DeskFiles)[0].Name -like $cliPat
+) "开始菜单=$((StartFiles)[0].Name) 桌面=$((DeskFiles)[0].Name)"
 A "没有连带创建网页/图形界面的" (
-    @((BothFiles) | Where-Object { $_.Name -like "*网页*" -or $_.Name -like "*图形*" }).Count -eq 0
+    @((BothFiles) | Where-Object { $_.Name -like $webPat -or $_.Name -like $guiPat }).Count -eq 0
 ) ""
 
 # ---- 平台特有内容检查 ----

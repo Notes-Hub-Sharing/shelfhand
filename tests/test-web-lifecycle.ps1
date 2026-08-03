@@ -56,7 +56,11 @@ function GetState {
 }
 function Start-Web([string[]]$ExtraArgs) {
     $a = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", $web, "-Port", $port, "-NoBrowser") + $ExtraArgs
-    Start-Process -FilePath $shell -ArgumentList $a -PassThru -WindowStyle Hidden
+    # -WindowStyle 在 Linux/macOS 版 PowerShell 上不支持，直接抛参数错误。
+    # 按平台拼参数，别无条件传。
+    $sp = @{ FilePath = $shell; ArgumentList = $a; PassThru = $true }
+    if ($script:PlatIsWin) { $sp.WindowStyle = 'Hidden' }
+    Start-Process @sp
 }
 function Wait-Up([int]$Seconds = 20) {
     for ($i = 0; $i -lt ($Seconds * 4); $i++) {
