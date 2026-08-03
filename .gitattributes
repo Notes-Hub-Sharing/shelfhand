@@ -1,0 +1,24 @@
+# 仓库里统一存 LF；PowerShell 7 和 Windows PowerShell 5.1 都能正确读 LF 脚本。
+# 关键是编码而不是行尾：含中文的 .ps1 必须是「带 BOM 的 UTF-8」，
+# 否则 Windows PowerShell 5.1 会按系统 ANSI 代码页（简中环境是 GBK）解析，
+# 中文全乱码并报语法错。所以下面把 .ps1 标成 binary 之外的文本，但不做编码转换。
+* text=auto eol=lf
+
+# Windows 启动器必须是 CRLF。
+#   .cmd：cmd.exe 对 LF 行尾的批处理会出怪问题（label/goto、行尾续行最明显）
+#   .vbs：Windows Script Host 对 LF 的容忍度没有保证
+# 上面那条全局 eol=lf 会把它们也转成 LF，所以这里显式覆盖。
+*.cmd  text eol=crlf
+*.vbs  text eol=crlf
+
+# Linux 启动器必须是 LF（CRLF 会让 shebang 解析成 "/bin/sh\r" 而报 no such file）
+*.sh   text eol=lf
+
+# 二进制，别做任何转换
+*.ico  binary
+*.png  binary
+*.jpg  binary
+*.dll  binary
+
+# 语言识别，让 GitHub 的语言统计正确
+*.ps1  linguist-language=PowerShell

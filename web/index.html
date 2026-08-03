@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>shelfhand</title>
+<link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header>
+  <h1>shelfhand <span id="ver" class="dim"></span></h1>
+  <nav>
+    <button class="tab active" data-tab="intake">入库</button>
+    <button class="tab" data-tab="fix">修匹配</button>
+    <button class="tab" data-tab="undo">撤销</button>
+    <button class="tab" data-tab="settings">设置</button>
+    <button class="tab" data-tab="about">关于</button>
+  </nav>
+  <div id="env" class="dim small"></div>
+</header>
+
+<main>
+  <!-- ========== 入库 ========== -->
+  <section id="tab-intake" class="tab-panel active">
+    <div class="toolbar">
+      <button id="btnScan" class="primary">扫描投放区</button>
+      <button id="btnReveal">打开投放目录</button>
+      <span id="scanInfo" class="dim"></span>
+    </div>
+    <div id="progress" class="progress hidden"><div class="bar"><i></i></div><span></span></div>
+    <div id="skips" class="skips hidden"></div>
+
+    <div class="layout">
+      <div class="plan-wrap">
+        <table id="planTable">
+          <thead><tr>
+            <th class="col-chk"><input type="checkbox" id="chkAll" title="全选/全不选"></th>
+            <th class="col-type">类型</th><th class="col-conf">置信</th>
+            <th>目标路径（可点击编辑）</th><th class="col-note">说明</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="planEmpty" class="empty">还没有扫描结果。把文件丢进投放区，然后点「扫描投放区」。</p>
+      </div>
+
+      <aside id="detail" class="detail">
+        <p class="empty">选中左侧某一行，这里会显示海报、简介和候选列表。</p>
+      </aside>
+    </div>
+
+    <div class="footer-bar">
+      <span id="selCount" class="dim"></span>
+      <button id="btnExecute" class="primary">执行入库</button>
+    </div>
+  </section>
+
+  <!-- ========== 修匹配 ========== -->
+  <section id="tab-fix" class="tab-panel">
+    <p class="hint">有些 Plex 服务器扫描完不会把元数据落库（条目挂在 <code>agents.none</code> 上，表现为有文件但没封面没简介）。这里列出未匹配的条目并强制匹配。</p>
+    <div class="toolbar">
+      <button id="btnFindUnmatched" class="primary">查询未匹配条目</button>
+      <button id="btnFixAll">全部按建议匹配</button>
+    </div>
+    <table id="fixTable">
+      <thead><tr><th>库</th><th>当前标题</th><th>TMDB 建议</th><th class="col-conf">候选数</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <p id="fixEmpty" class="empty">点上面的按钮开始查询。</p>
+  </section>
+
+  <!-- ========== 撤销 ========== -->
+  <section id="tab-undo" class="tab-panel">
+    <p class="hint">每次执行入库都会生成一个撤销脚本，跑一下就把那次移动的文件全部还原到投放区。</p>
+    <div class="toolbar"><button id="btnUndoRefresh" class="primary">刷新列表</button></div>
+    <ul id="undoList" class="list"></ul>
+    <pre id="undoOut" class="out hidden"></pre>
+  </section>
+
+  <!-- ========== 设置 ========== -->
+  <section id="tab-settings" class="tab-panel">
+    <div id="firstRun" class="banner hidden">
+      首次使用：先指定媒体库根目录，并填入 TMDB API key，然后保存。
+    </div>
+    <div class="form">
+      <label>媒体库根目录 <b>*</b></label>
+      <div class="row"><input id="cfgRoot" type="text" placeholder="例如 D:\Media 或 /srv/media"><button id="btnBrowse">浏览…</button></div>
+
+      <label>TMDB API key <b>*</b></label>
+      <div class="row"><input id="cfgKey" type="password" placeholder="留空＝保留已有的"><button id="btnGetKey">去申请</button></div>
+      <p class="dim small">免费申请。TMDB 条款不允许分发 key，每个使用者要用自己的。</p>
+
+      <label>动画库文件夹名</label><input id="cfgAnime" type="text">
+      <label>剧集库文件夹名</label><input id="cfgTv" type="text">
+      <label>电影库文件夹名</label><input id="cfgMovie" type="text">
+      <label>投放区文件夹名</label><input id="cfgInbox" type="text">
+      <label>电影分类（逗号分隔，留空＝不分类）</label><input id="cfgCats" type="text">
+      <label>Plex 地址</label><input id="cfgPlex" type="text">
+      <div id="prefsRow" class="hidden">
+        <label>Plex Preferences.xml 路径（非 Windows 才需要，留空用默认）</label>
+        <input id="cfgPrefs" type="text">
+      </div>
+
+      <label>配置与私钥存放处</label>
+      <div class="row"><input id="cfgDataDir" type="text" readonly><button id="btnOpenData">打开</button></div>
+      <p class="dim small">存在系统用户目录下，不写进媒体库，也不会进 git 仓库。</p>
+
+      <button id="btnSaveCfg" class="primary big">保存设置</button>
+      <p id="cfgMsg" class="msg"></p>
+    </div>
+  </section>
+
+  <!-- ========== 关于 ========== -->
+  <section id="tab-about" class="tab-panel">
+    <h2>shelfhand <span id="ver2"></span></h2>
+    <p>把新下载的影视资源自动识别、按 Plex 规范命名并归位。</p>
+    <p><a id="repoLink" href="#" target="_blank" rel="noreferrer">项目仓库</a></p>
+
+    <h3>许可证 / License</h3>
+    <p>Copyright (C) 2026 Notes-Hub-Sharing</p>
+    <p>本程序是自由软件，依据 GNU 通用公共许可证第 3 版（或更新版本）授权，<strong>不附带任何担保</strong>。详见随仓库分发的 LICENSE 文件。</p>
+    <p class="small">This program is free software: you can redistribute it and/or modify it under the terms of the
+      GNU General Public License as published by the Free Software Foundation, either version 3 of the License,
+      or (at your option) any later version. This program comes with ABSOLUTELY NO WARRANTY.</p>
+
+    <h3>数据来源 / Data source</h3>
+    <p id="tmdbNotice" class="notice"></p>
+    <p class="small">影视元数据来自 <a href="https://www.themoviedb.org/" target="_blank" rel="noreferrer">TMDB</a>。
+      TMDB 未对本程序作出任何形式的认可、认证或批准。使用者需自行申请 TMDB API key。</p>
+  </section>
+</main>
+
+<!-- 目录浏览弹窗（浏览器拿不到本机路径，只能让服务端列目录） -->
+<div id="browseModal" class="modal hidden">
+  <div class="modal-box">
+    <h3>选择媒体库根目录</h3>
+    <p id="browsePath" class="mono dim"></p>
+    <ul id="browseList" class="list scroll"></ul>
+    <div class="modal-actions">
+      <button id="browseUp">上一级</button>
+      <button id="browsePick" class="primary">选这个目录</button>
+      <button id="browseCancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

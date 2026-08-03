@@ -1,0 +1,23 @@
+{
+  "MediaRoot": "D:\\Media",
+  "Libraries": {
+    "anime": "动画",
+    "tv": "剧",
+    "movie": "电影"
+  },
+  "MovieCategories": [
+    "动画电影",
+    "国语电影",
+    "日本电影",
+    "欧美电影",
+    "香港电影"
+  ],
+  "InboxName": "_入库",
+  "TmdbLanguage": "zh-CN",
+  "PlexBaseUrl": "http://127.0.0.1:32400",
+  "PlexPrefsPath": "",
+  "VideoExtensions": [".mkv", ".mp4", ".avi", ".m4v", ".ts", ".mov", ".flv", ".webm", ".wmv", ".rmvb", ".m2ts"],
+  "SubtitleExtensions": [".ass", ".ssa", ".srt", ".sup", ".vtt"],
+  "IncompleteExtensions": [".pptd", ".part", ".!qb", ".crdownload", ".downloading", ".tmp", ".td", ".aria2", ".!ut", ".bc!"],
+  "StabilitySampleMs": 0
+}
