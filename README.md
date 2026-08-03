@@ -52,23 +52,54 @@ All four are thin shells over `src/intake-core.ps1`, which holds every piece of 
 
 ## Download
 
-Grab your platform's archive from [Releases](https://github.com/Notes-Hub-Sharing/shelfhand/releases) and unpack it — there is nothing to build:
+Each platform ships in two shapes on the [Releases](https://github.com/Notes-Hub-Sharing/shelfhand/releases) page. Pick by how you want to use it.
 
-| Archive | For | Launchers |
+**Convenient — single file**
+
+| File | Platform | How |
 |---|---|---|
-| `shelfhand-<ver>-windows.zip` | Windows | `start-gui.vbs` / `start-web.vbs` / `start-tui.cmd` / `start-cli.cmd` (CRLF) |
-| `shelfhand-<ver>-linux-macos.tar.gz` | Linux / macOS | `start-web.sh` / `start-tui.sh` / `start-cli.sh` (LF, **executable bit already set** — `./start-web.sh` works straight out of the tarball) |
+| `shelfhand-<ver>.exe` | Windows | Double-click for the GUI. `--web` / `--cli` / `--tui` pick another front-end; `--help` lists everything |
+| `shelfhand-<ver>.sh` | Linux / macOS | `chmod +x`, then run — web UI by default. Same `--cli` / `--tui` / `--help` flags |
 
-Apart from the launchers the two archives are byte-for-byte identical. Verify with:
+**Transparent — source archive**
+
+| File | Platform | Contents |
+|---|---|---|
+| `shelfhand-<ver>-windows.zip` | Windows | Full source + `start-*.vbs` / `start-*.cmd` (CRLF) + `tests/` |
+| `shelfhand-<ver>-linux-macos.tar.gz` | Linux / macOS | Full source + `start-*.sh` (LF, **executable bit already set** — `./start-web.sh` works straight out of the tarball) + `tests/` |
+
+Apart from the launchers the two source archives are byte-for-byte identical. Verify with:
 
 ```bash
 sha256sum -c SHA256SUMS.txt                                   # Linux / macOS
 Get-FileHash shelfhand-0.1.0-windows.zip -Algorithm SHA256    # Windows
 ```
 
-Cloning the repository works just as well — this is a pure-script project, so a clone and a release archive are equivalent (the archive merely omits a few development-only files).
+### What the single file actually is
 
-To build the archives yourself: `pwsh ./build-release.ps1` — output lands in `dist/`.
+**It is not a compiled native program.** PowerShell scripts cannot be — a genuinely standalone binary would have to embed the whole .NET runtime (100 MB+), which is absurd for a script project.
+
+The single file is a **self-extracting bundle**: the complete source is appended inside it, unpacked on first run into a cache directory (`%LOCALAPPDATA%\shelfhand\app\<ver>\` on Windows, `${XDG_CACHE_HOME:-~/.cache}/shelfhand/` elsewhere), and the scripts are launched from there. Subsequent runs skip extraction.
+
+You can always take that source back out — which is also what the GPL requires:
+
+```
+shelfhand-0.1.0.exe --extract          # Windows
+./shelfhand-0.1.0.sh --extract         # Linux / macOS
+```
+
+**Two real costs, so you can choose knowingly:**
+
+- **The unsigned `.exe` trips SmartScreen** ("Windows protected your PC" → More info → Run anyway), and antivirus heuristics flag self-extractors more readily than plain zips. The source archive has neither problem.
+- The single file **omits `tests/`** — it is the "just run it" path. Download a source archive if you want to verify the tool yourself.
+
+Requirements are unchanged: Windows uses the bundled PowerShell 5.1 (nothing to install); Linux/macOS need PowerShell 7; the terminal UI needs PS7 either way.
+
+### Or just clone
+
+Pure-script project, no build step, so a clone and a source archive are equivalent (the archive merely omits a few development-only files).
+
+To build everything yourself: `pwsh ./build-release.ps1` — four artifacts land in `dist/`. Add `-NoSingleFile` for source archives only.
 
 ## Quick start
 

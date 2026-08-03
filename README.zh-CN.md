@@ -69,23 +69,54 @@ Plex 会直接按 ID 拉元数据，**不再依赖标题文字去搜索** ——
 
 ## 下载
 
-去 [Releases](https://github.com/Notes-Hub-Sharing/shelfhand/releases) 拿对应平台的包，解压即用：
+[Releases](https://github.com/Notes-Hub-Sharing/shelfhand/releases) 里每个平台有两种形态，按你想怎么用挑一个。
 
-| 包 | 适用 | 启动器 |
+**要省事 —— 单文件**
+
+| 文件 | 平台 | 怎么用 |
 |---|---|---|
-| `shelfhand-<版本>-windows.zip` | Windows | `start-gui.vbs` / `start-web.vbs` / `start-tui.cmd` / `start-cli.cmd`（CRLF 行尾） |
-| `shelfhand-<版本>-linux-macos.tar.gz` | Linux / macOS | `start-web.sh` / `start-tui.sh` / `start-cli.sh`（LF 行尾，**已带执行位**，解压就能 `./start-web.sh`） |
+| `shelfhand-<版本>.exe` | Windows | 双击 = 图形界面。`--web` / `--cli` / `--tui` 换界面，`--help` 看全部参数 |
+| `shelfhand-<版本>.sh` | Linux / macOS | `chmod +x` 后运行，默认网页界面。`--cli` / `--tui` / `--help` 同上 |
 
-两个包除启动器外内容完全一字不差。校验：
+**要透明 —— 源码包**
+
+| 文件 | 平台 | 内容 |
+|---|---|---|
+| `shelfhand-<版本>-windows.zip` | Windows | 完整源码 + `start-*.vbs` / `start-*.cmd`（CRLF 行尾）+ `tests/` |
+| `shelfhand-<版本>-linux-macos.tar.gz` | Linux / macOS | 完整源码 + `start-*.sh`（LF 行尾，**已带执行位**，解压就能 `./start-web.sh`）+ `tests/` |
+
+两个源码包除启动器外一字不差。校验：
 
 ```bash
 sha256sum -c SHA256SUMS.txt                                   # Linux / macOS
 Get-FileHash shelfhand-0.1.0-windows.zip -Algorithm SHA256    # Windows
 ```
 
-也可以直接克隆源码 —— 纯脚本项目，没有编译步骤，克隆和发布包等价（发布包只是少了几个开发用文件）。
+### 单文件版到底是什么
 
-自己出包：`pwsh ./build-release.ps1`，产物在 `dist/`。
+**它不是编译出来的原生程序。** PowerShell 脚本做不到那件事 —— 真正的独立二进制要把整个 .NET 运行时打进去（100 MB+），对脚本项目不合理。
+
+单文件版是**自解压壳**：内部附着一份完整源码，首次运行解到缓存目录（Windows `%LOCALAPPDATA%\shelfhand\app\<版本>\`，其它平台 `${XDG_CACHE_HOME:-~/.cache}/shelfhand/`），之后直接拉起里面的脚本。第二次运行不再解压。
+
+内含的源码随时可以原样取出，这也是 GPL 要求的：
+
+```
+shelfhand-0.1.0.exe --extract          # Windows
+./shelfhand-0.1.0.sh --extract         # Linux / macOS
+```
+
+**两个真实代价，选之前知道：**
+
+- **未签名的 `.exe` 会触发 SmartScreen**（「Windows 已保护你的电脑」，要点「更多信息 → 仍要运行」）。杀软对自解压壳的启发式误报也比普通 zip 常见。源码 zip 没有这个问题。
+- 单文件版**不含 `tests/`**（那是「拿来就用」这条路，不需要自查工具）。想跑测试自证请下源码包。
+
+依赖没变：Windows 用系统自带的 PowerShell 5.1（零安装），Linux / macOS 需要 PowerShell 7，终端图形界面额外要 PS7。
+
+### 或者直接克隆
+
+纯脚本项目，没有编译步骤，克隆和源码包等价（源码包只是少了几个开发用文件）。
+
+自己出包：`pwsh ./build-release.ps1`，四个产物落在 `dist/`。只要源码包不要单文件：加 `-NoSingleFile`。
 
 ## 快速开始
 
